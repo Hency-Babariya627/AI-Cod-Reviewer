@@ -1,6 +1,6 @@
 # Design Decisions
 
-Last updated 21 November 2026 (Sprint 3).
+Last updated 30 November 2026 (Sprint 3).
 
 ## Architecture
 
@@ -42,6 +42,10 @@ Ruff + Radon + `ast` overview -> `ReviewResult` -> displayed by `app.py`.
 | Explanations are rule-based templates in `ruff_check.py` and `syntax_check.py`, with a generic fallback | Works without an AI service and can be tested. A test fails if a rule in the evaluation set has no template. |
 | Explanation quality checked with a 1 to 3 rubric by two raters, then rewritten and rated again | Follows the proposal's rubric (accuracy, clarity, actionability, unsupported claims). Unchanged controls were included to show rater noise. |
 | Evaluation labels come from the edit made to each file, not from tool output | A label copied from the tool would make the score circular. Ruff was used only afterwards to catch design mistakes. |
+| Optional model wording through local Ollama, off by default | Beginners may like more natural text, but the model can state false things. Local only, so no code leaves the machine; the standard template stays the trusted text. |
+| Model gets only the rule, tool message, template text and one flagged line | Limits what is sent and limits what the model can invent. The prompt tells it to treat the line as data, not instructions. |
+| Any failure (server off, timeout, bad answer) falls back to the standard explanation | A broken model must never leave a finding without an explanation. |
+| Model layer uses `urllib` from the standard library, with a fake provider in tests | No new dependency, only http/https addresses allowed, and the 17 tests run without a network or a model. |
 
 ## Measured finding: Ruff start-up time
 
@@ -53,10 +57,23 @@ On the development machine (Windows 11, Python 3.13.9, Ruff 0.17.3):
 These are single-machine measurements, not formal benchmarks. Formal runtime
 evaluation is planned for Sprint 4.
 
+## Measured finding: model wording
+
+On the development machine (CPU only), one explanation from `llama3.2:3b` took 7.2 to 12.3 s
+(mean 8.8 s over 10 rules). Capping the answer length did not make it faster.
+
+Blind rating: 10 items, 2 raters, 1 to 3 scale, versions labelled A and B in a seeded random
+order with the key hidden until both finished. Mean scores, standard text against model text:
+accuracy 2.85 against 2.35, clarity 2.60 against 2.65, actionability 2.95 against 2.65, no
+unsupported claims 2.90 against 2.25, overall 2.83 against 2.48. All six scores of 1 went to
+the model. It said to use `is` where `==` was the fix (E712) and called two statements on one
+line "not allowed" (E701). This is a small sample with an untuned prompt, so it is a finding
+about this setup, not about models in general. Any change to the prompt or model needs a new
+blind rating before any claim.
+
 ## Test status
 
-203 automated tests pass (syntax, Ruff, Radon, pipeline, findings, overview, explanation
-coverage, explanation alignment with the real findings, and syntax-error explanations).
+220 automated tests pass (syntax, Ruff, Radon, pipeline, findings, overview, explanation coverage, explanation alignment with the real findings, syntax-error explanations, and the model-wording module).
 Browser behaviour was checked manually.
 
 The labelled evaluation (452 files, `python evaluate.py`) reported all 362 expected findings
@@ -65,3 +82,5 @@ errors and gave no findings on 109 clean files. These scores show that the integ
 correct; they do not show general accuracy, because the data is short and only
 covers rules Ruff supports. Explanation quality was rated for 10 rules by two raters;
 see `docs/explanation_ratings/`.
+
+The model-wording tests use a fake provider, so they never call a real model.
