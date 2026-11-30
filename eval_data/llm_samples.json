@@ -1,0 +1,85 @@
+{
+  "model": "llama3.2:3b",
+  "samples": [
+    {
+      "rule": "E701",
+      "code": "if age > 18: print(\"adult\")\n",
+      "standard_explanation": "Two statements are on one line (for example 'if x: do()').",
+      "standard_suggestion": "Put the second statement on its own indented line.",
+      "model_wording": "The code has two statements on the same line, which is not allowed. To fix this, we can put the second statement on its own line, indented under the first one. This makes the code easier to read and understand.",
+      "seconds": 12.3
+    },
+    {
+      "rule": "E712",
+      "code": "if is_done == True:\n    print(\"finished\")\n",
+      "standard_explanation": "Comparing to True or False with '==' is unnecessary.",
+      "standard_suggestion": "Write 'if x:' instead of 'if x == True:', and 'if not x:' for False. Ruff can fix this automatically.",
+      "model_wording": "Instead of using \"==\" to check if something is true, use \"is\" to make your code more readable. For example, you can use \"if is_done:\" to check if \"is_done\" is true, which is a more straightforward way to write it.",
+      "seconds": 7.2
+    },
+    {
+      "rule": "E721",
+      "code": "if type(value) == type(5):\n    print(\"number\")\n",
+      "standard_explanation": "The code checks a type with '==', for example 'type(value) == int'. This only matches the exact type and fails for types built on it.",
+      "standard_suggestion": "Replace it with 'isinstance(value, int)', where 'int' is the type you are checking for.",
+      "model_wording": "The code is using a type comparison with '==' which only checks if the type is exactly the same, not if it's a subclass of that type. Instead, it should use 'isinstance()' to check if the value is an instance of a specific type, like 'int'. This will give more accurate results.",
+      "seconds": 8.3
+    },
+    {
+      "rule": "E741",
+      "code": "l = [1, 2, 3]\n",
+      "standard_explanation": "A variable is named 'l', 'O', or 'I', which look like the numbers 1 and 0.",
+      "standard_suggestion": "Rename it to something descriptive, for example 'length', 'line' or 'index' instead of 'l'.",
+      "model_wording": "The variable name 'l' is a bit unclear because it looks like the number 1, which can be confusing. To make the code easier to understand, it's a good idea to rename it to something more descriptive, like 'length' or 'index'. This will help other developers (and you!) quickly understand what the variable is used for.",
+      "seconds": 8.8
+    },
+    {
+      "rule": "F405",
+      "code": "from math import *\nprint(sqrt(16))\n",
+      "standard_explanation": "This name was probably imported by 'from module import *', so Ruff cannot check that it exists. A star import hides where names come from.",
+      "standard_suggestion": "List the names you use, for example 'from math import sqrt', instead of 'from math import *'.",
+      "model_wording": "The code is using a function called `sqrt` without checking if it's available. This might be because the function was imported from another module using a wildcard import (`from module import *`), which can hide where the name comes from. To fix this, it's better to import only the specific function you need, like `from math import sqrt`.",
+      "seconds": 8.8
+    },
+    {
+      "rule": "F632",
+      "code": "if name is \"Anna\":\n    print(\"hi\")\n",
+      "standard_explanation": "'is' or 'is not' is used to compare with a text or number. 'is' asks whether both sides are the very same object, not whether the values are equal, so the result can be wrong.",
+      "standard_suggestion": "Use '==' or '!=' to compare values. Keep 'is' for None. Example: 'if age is 18:' becomes 'if age == 18:'. Ruff can fix this automatically.",
+      "model_wording": "The code is using the \"is\" keyword to compare the value of \"name\" to a string, which is not the right way to do it. Instead, it should use the \"==\" operator to compare the values, like this: \"if name == \"Anna\":\". This is because \"is\" checks if both sides are the same object, not if the values are equal.",
+      "seconds": 9.7
+    },
+    {
+      "rule": "F811",
+      "code": "def greet():\n    print(\"hi\")\n\n\ndef greet():\n    print(\"hello\")\n",
+      "standard_explanation": "The same name is defined twice, for example two functions called 'greet', and the first one is never used before the second replaces it. Python only keeps the last one.",
+      "standard_suggestion": "If you need both, give them different names and update every place that calls the one you renamed. If you only need one, delete the other.",
+      "model_wording": "The code is trying to define a function called \"greet\", but it's not being used anywhere. This means that the second definition of \"greet\" is replacing the first one, which is not needed. To fix this, we can rename the second \"greet\" to something else, like \"hello\", and update all the places that call \"greet\" to call \"hello\" instead.",
+      "seconds": 9.7
+    },
+    {
+      "rule": "F841",
+      "code": "def total():\n    result = 5 + 3\n    return 8\n",
+      "standard_explanation": "A variable is given a value but never used afterwards.",
+      "standard_suggestion": "Delete the line, or use the variable, for example return it or print it. If the right-hand side is a function call you still need, keep the call and drop the 'name =' part. Ruff can fix this automatically.",
+      "model_wording": "The code is telling us that it's assigning a value to a variable called `result`, but it's not using that value anywhere else in the code. To fix this, we can either remove the line that assigns the value to `result` or use the value in the code, like printing it or returning it.",
+      "seconds": 8.3
+    },
+    {
+      "rule": "W191",
+      "code": "def hello():\n\tprint(\"hi\")\n",
+      "standard_explanation": "This line is indented with a tab instead of spaces.",
+      "standard_suggestion": "Use 4 spaces for each level of indentation. Most editors can convert tabs to spaces.",
+      "model_wording": "The code uses tabs for indentation instead of spaces, which is not the recommended way to format code. To fix this, you can use 4 spaces for each level of indentation, and most text editors can automatically convert tabs to spaces for you. This will make the code easier to read and understand.",
+      "seconds": 7.6
+    },
+    {
+      "rule": "W605",
+      "code": "pattern = \"\\d+\"\n",
+      "standard_explanation": "A backslash in a normal string is not a valid escape sequence (such as \\d).",
+      "standard_suggestion": "Put an 'r' before the string, like r'\\d', or double the backslash. Ruff can fix this automatically.",
+      "model_wording": "The code is using a backslash to escape a number in a string, but it's not the right way to do it. To fix this, you can either put an 'r' before the string to tell Python it's a raw string, or double the backslash.",
+      "seconds": 7.5
+    }
+  ]
+}
