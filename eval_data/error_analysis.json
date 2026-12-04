@@ -246,22 +246,12 @@
         {
           "from_field": "ruff_findings",
           "source": "ruff",
-          "rule": "F841",
-          "line": 5,
-          "severity": "warning",
-          "message": "Local variable `counter` is assigned to but never used",
-          "explanation": "A variable is given a value but never used afterwards.",
-          "suggestion": "Delete the line, or use the variable, for example return it or print it. If the right-hand side is a function call you still need, keep the call and drop the 'name =' part. Ruff can fix this automatically."
-        },
-        {
-          "from_field": "ruff_findings",
-          "source": "ruff",
           "rule": "F823",
           "line": 5,
           "severity": "error",
           "message": "Local variable `counter` referenced before assignment",
-          "explanation": "Ruff flagged this line under this rule.",
-          "suggestion": "Search the rule code in the Ruff rules documentation (docs.astral.sh/ruff/rules) to learn more."
+          "explanation": "A variable is read before it has a value. Inside a function, assigning to a name makes Python treat it as a new local variable, so a line like 'counter = counter + 1' stops with an UnboundLocalError.",
+          "suggestion": "If you want to change a variable that is defined outside the function, write 'global counter' as the first line inside the function. A cleaner way is to pass the value in and return the new one, for example 'def add(counter):' followed by an indented 'return counter + 1'."
         }
       ]
     },

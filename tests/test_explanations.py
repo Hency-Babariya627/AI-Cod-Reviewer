@@ -9,7 +9,7 @@ REPORTABLE_RULES = [
     "E713", "E714", "E721", "E722", "E731", "E741",
     "F401", "F541", "F632", "F811", "F821", "F841",
     "W191", "W291", "W292", "W293", "W605",
-    "F403", "F405",
+    "F403", "F405", "F823",
 ]
 
 
@@ -31,3 +31,26 @@ def test_new_template_reaches_the_user():
     match = [f for f in findings if f.rule == "E713"]
     assert match, "Ruff did not report E713"
     assert match[0].explanation == _EXPLANATIONS["E713"][0]
+    
+def test_f823_reaches_the_user():
+    code = "counter = 0\n\n\ndef add():\n    counter = counter + 1\n\n\nadd()\n"
+    findings, error = run_ruff(code)
+    assert error is None
+    match = [f for f in findings if f.rule == "F823"]
+    assert match, "Ruff did not report F823"
+    assert match[0].explanation == _EXPLANATIONS["F823"][0]
+    assert match[0].explanation != _GENERIC[0]
+
+
+def test_f841_is_hidden_only_where_f823_is_on_the_same_line():
+    code = "counter = 0\n\n\ndef add():\n    counter = counter + 1\n    unused = 5\n\n\nadd()\n"
+    findings, error = run_ruff(code)
+    assert error is None
+    f841_lines = [f.line for f in findings if f.rule == "F841"]
+    assert f841_lines == [6]
+
+
+def test_f841_is_kept_when_there_is_no_f823():
+    findings, error = run_ruff("def total():\n    result = 5 + 3\n    return 8\n")
+    assert error is None
+    assert [f for f in findings if f.rule == "F841"]

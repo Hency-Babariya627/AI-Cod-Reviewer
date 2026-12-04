@@ -55,8 +55,8 @@ The clean program got no findings.
 1. **The app is strong on what a linter sees: syntax errors, undefined names, unused code, a few style rules.** All four syntax errors were reported on the right line, with an explanation that matches the mistake.
 2. **The app misses most mistakes that need an understanding of what the program does.** Wrong types (`input()` or `+` with a number), off-by-one ranges, division by zero, loops that never end, always-true conditions and early returns are not found by Ruff's E, F and W rules. This is a limit of the tool choice, not a bug in the code.
 3. **Some style problems are missed because of the rule selection.** Shadowed built-ins, mutable default arguments and the spacing issues in `spacing_style` were not reported. Other Ruff rule groups, or preview rules, may cover some of them. I have not checked which, and any added rule would need a template, tests and a new evaluation run.
-4. **One reported finding has no real explanation.** The undefined-local error F823 (a crash when the program runs) fell back to the generic text, "Ruff flagged this line under this rule." It is one of the more useful findings and the beginner gets no help from it.
-5. **Two findings are true but misleading.** In `undefined_typo`, F841 says `message` is never used, which is a side effect of the typo. In `missing_global`, F841 says `counter` is never used and suggests deleting the line, while the real problem is a missing `global` or a different design. A beginner who follows the F841 advice could remove the symptom and keep the bug.
+4. **One reported finding has no real explanation.** The undefined-local error F823 (a crash when the program runs) fell back to the generic text, "Ruff flagged this line under this rule." It is one of the more useful findings and the beginner gets no help from it. This was fixed after the analysis (see the next section).
+5. **Two findings are true but misleading.** In `undefined_typo`, F841 says `message` is never used, which is a side effect of the typo. In `missing_global`, F841 says `counter` is never used and suggests deleting the line, while the real problem is a missing `global` or a different design. A beginner who follows the F841 advice could remove the symptom and keep the bug. The F841 in `missing_global` was hidden after the analysis. The one in `undefined_typo` is true and was kept.
 6. **No outright false alarms appeared in this sample**, and the clean control stayed clean. With 20 programs, that does not rule out false alarms on other code.
 
 ## Limitations of this analysis
@@ -71,15 +71,20 @@ The clean program got no findings.
 - Python only, one file at a time, and no code is executed, so runtime behaviour is never observed.
 - Static analysis cannot find every bug. This analysis shows that it finds few of the bugs that depend on types, values or program flow.
 - Ruff and Radon only run when the syntax is valid, and Python reports only the first syntax error.
-- Explanations are fixed templates for 27 rules and 11 kinds of syntax error. Other rules get a generic text.
-- Only 10 of the 27 rule explanations have been rated by people.
+- Explanations are fixed templates for 28 rules and 11 kinds of syntax error. Other rules get a generic text.
+- Only 10 of the 28 rule explanations have been rated by people.
 - The optional model wording only covers Ruff findings, takes about 9 s per finding on CPU, and scored lower than the templates in a blind comparison (2.48 against 2.83 out of 3, 10 items, 2 raters).
 - The labelled evaluation scores show that the integration is correct, not how accurate Ruff is in general.
 
+## Changes made after this analysis (4 December)
+
+- Added an explanation template for F823 (a variable read before it is set inside a function), with a test that fails if it is missing.
+- F841 is now hidden on a line where F823 is also reported, because it repeated the same mistake and suggested deleting the line. F841 on other lines is unchanged, and a test checks this.
+- Re-run: 225 tests pass (220 before). The labelled evaluation is unchanged (362 of 362 findings, no extra findings, 109 clean files without findings). In this analysis, `missing_global` now shows only F823 on line 5. All other programs gave the same result as before.
+- The new F823 explanation has not been rated by people. The 10 of 24 issues reported does not change, because F823 was already reported before the fix.
+
 ## Possible follow-ups (not done yet)
 
-1. Add an explanation template for F823 and a test that fails if it is missing.
-2. Stop F841 from giving "delete the line" advice when F823 is reported on the same line, or add a note to it.
-3. Check whether other Ruff rule groups cover mutable defaults, shadowed built-ins and spacing, then decide whether to add them with templates, tests and a new evaluation.
-4. Repeat this analysis on real beginner code from a public source with a permissive licence.
-5. Rate the remaining explanations and the F823 template with the same rubric and two raters.
+1. Check whether other Ruff rule groups cover mutable defaults, shadowed built-ins and spacing, then decide whether to add them with templates, tests and a new evaluation.
+2. Repeat this analysis on real beginner code from a public source with a permissive licence.
+3. Rate the remaining explanations, and the F823 template, with the same rubric and two raters.

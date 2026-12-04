@@ -123,6 +123,10 @@ _EXPLANATIONS = {
         "This name was probably imported by 'from module import *', so Ruff cannot check that it exists. A star import hides where names come from.",
         "List the names you use, for example 'from math import sqrt', instead of 'from math import *'.",
     ),
+    "F823": (
+        "A variable is read before it has a value. Inside a function, assigning to a name makes Python treat it as a new local variable, so a line like 'counter = counter + 1' stops with an UnboundLocalError.",
+        "If you want to change a variable that is defined outside the function, write 'global counter' as the first line inside the function. A cleaner way is to pass the value in and return the new one, for example 'def add(counter):' followed by an indented 'return counter + 1'.",
+    ),
 }
 
 _GENERIC = (
@@ -208,6 +212,11 @@ def run_ruff(code: str) -> tuple[list[Finding], str | None]:
                 suggestion=suggestion,
             )
         )
+
+    # F841 on the same line as F823 repeats the same mistake and suggests deleting the
+    # line, which hides the real problem. Keep only the F823 finding there.
+    f823_lines = {f.line for f in findings if f.rule == "F823"}
+    findings = [f for f in findings if not (f.rule == "F841" and f.line in f823_lines)]
 
     findings.sort(key=lambda f: (f.line or 0, f.column or 0))
     return findings, None
