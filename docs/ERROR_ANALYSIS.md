@@ -1,0 +1,85 @@
+# Error Analysis and Limitations
+
+Hency Babariya (48178223) · Data Science Capstone · Draft of 4 December 2026 (Sprint 4)
+
+## Why this document exists
+
+The labelled evaluation (452 files) scores 100%, but its labels come from how the test files were built, so it shows that the integration works, not how the app does on typical beginner mistakes. This analysis asks a different question: **what would a human reviewer flag in beginner-style code, and how much of it does the app report, miss or explain badly?**
+
+## Method
+
+- 20 short programs written to look like beginner code: 16 with a mistake, 4 of them syntax errors, plus 1 clean control (`error_analysis.py`).
+- For each program, the issues a human reviewer would flag were written down **before** running the app (24 issues in total). These judgements are mine, not tool output.
+- `review_code()` was then run on each program and everything it reported was saved to `eval_data/error_analysis.json`.
+- The programs and the issue lists were written with AI assistance (Claude). They were designed to cover common beginner mistakes, not sampled from real student work.
+
+## Results
+
+24 issues were flagged by the human judgement. The app reported 10 of them and missed 14. It reported 12 findings in total.
+
+| Kind of issue | Issues | Reported | Missed |
+|---|---|---|---|
+| Syntax errors | 4 | 4 | 0 |
+| Runtime bugs (crash when run) | 6 | 2 | 4 |
+| Logic bugs (wrong result, no crash) | 4 | 0 | 4 |
+| Style and robustness | 7 | 2 | 5 |
+| Mixed program (unused import, unused variable, wrong return) | 3 | 2 | 1 |
+| **All** | **24** | **10** | **14** |
+
+Without the syntax errors, the app reported 6 of 20 issues. Of the 11 issues that make a program crash or give a wrong answer (runtime bugs, logic bugs and the always-returns-4 bug), it reported 2: the undefined name and the variable used before assignment.
+
+The clean program got no findings.
+
+| Program | Human issues | What the app reported | Outcome |
+|---|---|---|---|
+| input_not_converted | text from `input()` compared with a number | nothing | Missed |
+| off_by_one | `range(len(x) + 1)` causes IndexError | nothing | Missed |
+| mutable_default | `items=[]` shared between calls | nothing | Missed |
+| bare_except | bare `except:` | E722 | Reported |
+| shadow_builtin | names `list` and `sum` hide built-ins (2) | nothing | Missed |
+| unused_and_ignored | unused import, unused variable, always returns 4 (3) | F401, F841 | 2 of 3 reported; wrong return missed |
+| undefined_typo | `mesage` not defined | F821, plus F841 on `message` | Reported |
+| division_by_zero | empty list divides by zero | nothing | Missed |
+| infinite_loop | `count` never changes | nothing | Missed |
+| text_plus_number | `"Total: " + 20` | nothing | Missed |
+| equals_none | `== None` | E711 | Reported |
+| or_condition | `== "1" or "2"` always true | nothing | Missed |
+| return_in_loop | returns after the first item | nothing | Missed |
+| missing_global | local variable read before assignment | F823, plus F841 | Reported, but see below |
+| spacing_style | missing spaces, blank lines (3) | nothing | Missed |
+| 4 syntax programs | one error each | one error each, correct line | Reported |
+| clean_control | none | nothing | Correct |
+
+## What the results show
+
+1. **The app is strong on what a linter sees: syntax errors, undefined names, unused code, a few style rules.** All four syntax errors were reported on the right line, with an explanation that matches the mistake.
+2. **The app misses most mistakes that need an understanding of what the program does.** Wrong types (`input()` or `+` with a number), off-by-one ranges, division by zero, loops that never end, always-true conditions and early returns are not found by Ruff's E, F and W rules. This is a limit of the tool choice, not a bug in the code.
+3. **Some style problems are missed because of the rule selection.** Shadowed built-ins, mutable default arguments and the spacing issues in `spacing_style` were not reported. Other Ruff rule groups, or preview rules, may cover some of them. I have not checked which, and any added rule would need a template, tests and a new evaluation run.
+4. **One reported finding has no real explanation.** The undefined-local error F823 (a crash when the program runs) fell back to the generic text, "Ruff flagged this line under this rule." It is one of the more useful findings and the beginner gets no help from it.
+5. **Two findings are true but misleading.** In `undefined_typo`, F841 says `message` is never used, which is a side effect of the typo. In `missing_global`, F841 says `counter` is never used and suggests deleting the line, while the real problem is a missing `global` or a different design. A beginner who follows the F841 advice could remove the symptom and keep the bug.
+6. **No outright false alarms appeared in this sample**, and the clean control stayed clean. With 20 programs, that does not rule out false alarms on other code.
+
+## Limitations of this analysis
+
+- 20 programs and 24 issues is small. The percentages above describe this sample only and should not be quoted as the accuracy of the app.
+- The programs and the issue lists were written by an AI assistant and me, not collected from real students, and one person decided what counts as an issue.
+- The explanations were read by me, not rated by two raters, so "matches the mistake" is a judgement.
+- The tool runs Ruff with rule groups E, F and W only. The result changes if the rules change.
+
+## System limitations (for the final report)
+
+- Python only, one file at a time, and no code is executed, so runtime behaviour is never observed.
+- Static analysis cannot find every bug. This analysis shows that it finds few of the bugs that depend on types, values or program flow.
+- Ruff and Radon only run when the syntax is valid, and Python reports only the first syntax error.
+- Explanations are fixed templates for 27 rules and 11 kinds of syntax error. Other rules get a generic text.
+- Only 10 of the 27 rule explanations have been rated by people.
+- The optional model wording only covers Ruff findings, takes about 9 s per finding on CPU, and scored lower than the templates in a blind comparison (2.48 against 2.83 out of 3, 10 items, 2 raters).
+- The labelled evaluation scores show that the integration is correct, not how accurate Ruff is in general.
+
+## Possible follow-ups (not done yet)
+
+1. Add an explanation template for F823 and a test that fails if it is missing.
+2. Stop F841 from giving "delete the line" advice when F823 is reported on the same line, or add a note to it.
+3. Check whether other Ruff rule groups cover mutable defaults, shadowed built-ins and spacing, then decide whether to add them with templates, tests and a new evaluation.
+4. Repeat this analysis on real beginner code from a public source with a permissive licence.
+5. Rate the remaining explanations and the F823 template with the same rubric and two raters.

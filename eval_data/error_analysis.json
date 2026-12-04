@@ -1,0 +1,388 @@
+{
+  "samples": [
+    {
+      "id": "input_not_converted",
+      "kind": "runtime bug",
+      "code": "age = input(\"How old are you? \")\nif age >= 18:\n    print(\"You can vote\")\nelse:\n    print(\"Too young\")\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "input() returns text, so comparing it with a number raises TypeError"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "off_by_one",
+      "kind": "runtime bug",
+      "code": "scores = [70, 85, 90]\ntotal = 0\nfor i in range(len(scores) + 1):\n    total = total + scores[i]\nprint(\"Average:\", total / len(scores))\n",
+      "human_issues": [
+        {
+          "line": 3,
+          "issue": "range is one too long, so scores[i] raises IndexError"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "mutable_default",
+      "kind": "logic bug",
+      "code": "def add_item(item, items=[]):\n    items.append(item)\n    return items\n\n\nprint(add_item(\"a\"))\nprint(add_item(\"b\"))\n",
+      "human_issues": [
+        {
+          "line": 1,
+          "issue": "mutable default argument is shared between calls"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "bare_except",
+      "kind": "style / robustness",
+      "code": "try:\n    number = int(input(\"Number: \"))\nexcept:\n    print(\"Bad input\")\n",
+      "human_issues": [
+        {
+          "line": 3,
+          "issue": "bare except hides every kind of error"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "E722",
+          "line": 3,
+          "severity": "info",
+          "message": "Do not use bare `except`",
+          "explanation": "A bare 'except:' catches every error, even ones you did not expect, which can hide bugs.",
+          "suggestion": "Catch a specific error such as 'except ValueError:', or use 'except Exception:'."
+        }
+      ]
+    },
+    {
+      "id": "shadow_builtin",
+      "kind": "style / robustness",
+      "code": "list = [3, 1, 2]\nsum = 0\nfor n in list:\n    sum = sum + n\nprint(sum)\nprint(sorted(list))\n",
+      "human_issues": [
+        {
+          "line": 1,
+          "issue": "name 'list' hides the built-in list"
+        },
+        {
+          "line": 2,
+          "issue": "name 'sum' hides the built-in sum"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "unused_and_ignored",
+      "kind": "mixed",
+      "code": "import os\nimport random\n\n\ndef roll():\n    result = random.randint(1, 6)\n    return 4\n",
+      "human_issues": [
+        {
+          "line": 1,
+          "issue": "import os is never used"
+        },
+        {
+          "line": 6,
+          "issue": "result is never used"
+        },
+        {
+          "line": 7,
+          "issue": "function always returns 4 instead of the roll"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F401",
+          "line": 1,
+          "severity": "warning",
+          "message": "`os` imported but unused",
+          "explanation": "An import brings in a module or name that your code never uses.",
+          "suggestion": "Remove the unused import, or use it. Unused imports clutter the file. Ruff can fix this automatically."
+        },
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F841",
+          "line": 6,
+          "severity": "warning",
+          "message": "Local variable `result` is assigned to but never used",
+          "explanation": "A variable is given a value but never used afterwards.",
+          "suggestion": "Delete the line, or use the variable, for example return it or print it. If the right-hand side is a function call you still need, keep the call and drop the 'name =' part. Ruff can fix this automatically."
+        }
+      ]
+    },
+    {
+      "id": "undefined_typo",
+      "kind": "runtime bug",
+      "code": "def greet(name):\n    message = \"Hello, \" + name\n    print(mesage)\n\n\ngreet(\"Ana\")\n",
+      "human_issues": [
+        {
+          "line": 3,
+          "issue": "'mesage' is not defined (typo for 'message')"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F841",
+          "line": 2,
+          "severity": "warning",
+          "message": "Local variable `message` is assigned to but never used",
+          "explanation": "A variable is given a value but never used afterwards.",
+          "suggestion": "Delete the line, or use the variable, for example return it or print it. If the right-hand side is a function call you still need, keep the call and drop the 'name =' part. Ruff can fix this automatically."
+        },
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F821",
+          "line": 3,
+          "severity": "error",
+          "message": "Undefined name `mesage`",
+          "explanation": "The code uses a name that was never defined. Python will stop with a NameError when this line runs.",
+          "suggestion": "Check for a typo, or define the variable, function, or import before using it."
+        }
+      ]
+    },
+    {
+      "id": "division_by_zero",
+      "kind": "runtime bug",
+      "code": "def average(numbers):\n    return sum(numbers) / len(numbers)\n\n\nprint(average([]))\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "empty list makes len() zero, so division raises ZeroDivisionError"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "infinite_loop",
+      "kind": "logic bug",
+      "code": "count = 0\nwhile count < 5:\n    print(\"Counting\", count)\nprint(\"Done\")\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "count never changes, so the loop never ends"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "text_plus_number",
+      "kind": "runtime bug",
+      "code": "price = 20\nprint(\"Total: \" + price)\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "joining text and a number with + raises TypeError"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "equals_none",
+      "kind": "style / robustness",
+      "code": "result = None\nif result == None:\n    print(\"empty\")\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "compare with None using 'is None'"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "E711",
+          "line": 2,
+          "severity": "info",
+          "message": "Comparison to `None` should be `cond is None`",
+          "explanation": "Comparing to None with '==' or '!=' can behave unexpectedly.",
+          "suggestion": "Use 'is None' or 'is not None'. Example: 'if x == None:' becomes 'if x is None:'. Ruff can fix this automatically."
+        }
+      ]
+    },
+    {
+      "id": "or_condition",
+      "kind": "logic bug",
+      "code": "choice = input(\"Pick 1 or 2: \")\nif choice == \"1\" or \"2\":\n    print(\"valid\")\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "'or \"2\"' is always true, so every input is accepted"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "return_in_loop",
+      "kind": "logic bug",
+      "code": "def find_even(numbers):\n    for n in numbers:\n        if n % 2 == 0:\n            return n\n        else:\n            return None\n",
+      "human_issues": [
+        {
+          "line": 6,
+          "issue": "returns None after checking only the first number"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "missing_global",
+      "kind": "runtime bug",
+      "code": "counter = 0\n\n\ndef add():\n    counter = counter + 1\n\n\nadd()\n",
+      "human_issues": [
+        {
+          "line": 5,
+          "issue": "counter is local here and read before it is set (UnboundLocalError)"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F841",
+          "line": 5,
+          "severity": "warning",
+          "message": "Local variable `counter` is assigned to but never used",
+          "explanation": "A variable is given a value but never used afterwards.",
+          "suggestion": "Delete the line, or use the variable, for example return it or print it. If the right-hand side is a function call you still need, keep the call and drop the 'name =' part. Ruff can fix this automatically."
+        },
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "F823",
+          "line": 5,
+          "severity": "error",
+          "message": "Local variable `counter` referenced before assignment",
+          "explanation": "Ruff flagged this line under this rule.",
+          "suggestion": "Search the rule code in the Ruff rules documentation (docs.astral.sh/ruff/rules) to learn more."
+        }
+      ]
+    },
+    {
+      "id": "spacing_style",
+      "kind": "style / robustness",
+      "code": "def calc(a,b):\n  x=a+b\n  return x\nprint(calc(1,2))\n",
+      "human_issues": [
+        {
+          "line": 1,
+          "issue": "missing space after comma"
+        },
+        {
+          "line": 2,
+          "issue": "missing spaces around ="
+        },
+        {
+          "line": 4,
+          "issue": "two blank lines expected before top-level code"
+        }
+      ],
+      "tool_findings": []
+    },
+    {
+      "id": "syntax_python2_print",
+      "kind": "syntax error",
+      "code": "name = \"Ana\"\nprint \"Hello\", name\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "Python 2 print statement; Python 3 needs print(...)"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "syntax_findings",
+          "source": "syntax",
+          "rule": "SyntaxError",
+          "line": 2,
+          "severity": "error",
+          "message": "Missing parentheses in call to 'print'. Did you mean print(...)?",
+          "explanation": "In Python 3, print is a function, so it needs parentheses.",
+          "suggestion": "Write print(...) instead of print ..."
+        }
+      ]
+    },
+    {
+      "id": "syntax_missing_colon",
+      "kind": "syntax error",
+      "code": "for i in range(3)\n    print(i)\n",
+      "human_issues": [
+        {
+          "line": 1,
+          "issue": "missing colon at the end of the for line"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "syntax_findings",
+          "source": "syntax",
+          "rule": "SyntaxError",
+          "line": 1,
+          "severity": "error",
+          "message": "expected ':'",
+          "explanation": "Statements like if, for, while, def, and class must end with a colon.",
+          "suggestion": "Add a ':' at the end of the reported line."
+        }
+      ]
+    },
+    {
+      "id": "syntax_unexpected_indent",
+      "kind": "syntax error",
+      "code": "def show():\n    print(\"a\")\n      print(\"b\")\n",
+      "human_issues": [
+        {
+          "line": 3,
+          "issue": "line is indented more than the one above it"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "syntax_findings",
+          "source": "syntax",
+          "rule": "IndentationError",
+          "line": 3,
+          "severity": "error",
+          "message": "unexpected indent",
+          "explanation": "This line is indented more than the code around it, and Python doesn't know why.",
+          "suggestion": "Remove the extra spaces so the line lines up with the code above it."
+        }
+      ]
+    },
+    {
+      "id": "syntax_assign_in_if",
+      "kind": "syntax error",
+      "code": "x = 5\nif x = 5:\n    print(\"five\")\n",
+      "human_issues": [
+        {
+          "line": 2,
+          "issue": "'=' assigns; comparing needs '=='"
+        }
+      ],
+      "tool_findings": [
+        {
+          "from_field": "syntax_findings",
+          "source": "syntax",
+          "rule": "SyntaxError",
+          "line": 2,
+          "severity": "error",
+          "message": "invalid syntax. Maybe you meant '==' or ':=' instead of '='?",
+          "explanation": "A single '=' stores a value in a variable. Comparing two values uses '=='.",
+          "suggestion": "Use '==' if you meant to compare, for example: if x == 5:"
+        }
+      ]
+    },
+    {
+      "id": "clean_control",
+      "kind": "clean",
+      "code": "def square(n):\n    return n * n\n\n\nprint(square(4))\n",
+      "human_issues": [],
+      "tool_findings": []
+    }
+  ]
+}
