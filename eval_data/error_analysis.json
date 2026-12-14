@@ -34,7 +34,18 @@
           "issue": "mutable default argument is shared between calls"
         }
       ],
-      "tool_findings": []
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "B006",
+          "line": 1,
+          "severity": "warning",
+          "message": "Do not use mutable data structures for argument defaults",
+          "explanation": "A default value like 'items=[]' is created once and shared by every call of the function, so changes made in one call show up in the next call.",
+          "suggestion": "Use None as the default and create the list inside the function. Example: 'def add(item, items=None):' then 'if items is None:' on the next line and 'items = []' indented below it. Ruff can fix this automatically."
+        }
+      ]
     },
     {
       "id": "bare_except",
@@ -73,7 +84,38 @@
           "issue": "name 'sum' hides the built-in sum"
         }
       ],
-      "tool_findings": []
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "A001",
+          "line": 1,
+          "severity": "warning",
+          "message": "Variable `list` is shadowing a Python builtin",
+          "explanation": "A variable has the same name as a built-in Python function, such as 'list', 'sum' or 'input'. In this file the name now means your variable, so the built-in can no longer be used under that name.",
+          "suggestion": "Rename the variable to something more specific. Example: 'list = [1, 2]' becomes 'numbers = [1, 2]'."
+        },
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "A001",
+          "line": 2,
+          "severity": "warning",
+          "message": "Variable `sum` is shadowing a Python builtin",
+          "explanation": "A variable has the same name as a built-in Python function, such as 'list', 'sum' or 'input'. In this file the name now means your variable, so the built-in can no longer be used under that name.",
+          "suggestion": "Rename the variable to something more specific. Example: 'list = [1, 2]' becomes 'numbers = [1, 2]'."
+        },
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "A001",
+          "line": 4,
+          "severity": "warning",
+          "message": "Variable `sum` is shadowing a Python builtin",
+          "explanation": "A variable has the same name as a built-in Python function, such as 'list', 'sum' or 'input'. In this file the name now means your variable, so the built-in can no longer be used under that name.",
+          "suggestion": "Rename the variable to something more specific. Example: 'list = [1, 2]' becomes 'numbers = [1, 2]'."
+        }
+      ]
     },
     {
       "id": "unused_and_ignored",
@@ -218,7 +260,18 @@
           "issue": "'or \"2\"' is always true, so every input is accepted"
         }
       ],
-      "tool_findings": []
+      "tool_findings": [
+        {
+          "from_field": "ruff_findings",
+          "source": "ruff",
+          "rule": "SIM222",
+          "line": 2,
+          "severity": "warning",
+          "message": "Use `True` instead of `... or True`",
+          "explanation": "A condition like 'x == \"1\" or \"2\"' is always true, because the text \"2\" on its own counts as true. Python does not compare x with \"2\".",
+          "suggestion": "Write the comparison for each value: 'x == \"1\" or x == \"2\"', or use 'x in (\"1\", \"2\")'."
+        }
+      ]
     },
     {
       "id": "return_in_loop",

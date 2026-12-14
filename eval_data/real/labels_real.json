@@ -1,5 +1,5 @@
 {
-  "label_method": "Labelled by reading each file. Line lengths, whitespace and end-of-file were checked with a small text script that does not use Ruff; complexity was counted by hand following Radon's documented rules. Ruff was run afterwards only as a cross-check; where it differed, see notes. Stable E, F, W rules only.",
+  "label_method": "Labelled by reading each file. Line lengths, whitespace and end-of-file were checked with a small text script that does not use Ruff; complexity was counted by hand following Radon's documented rules. Ruff was run afterwards only as a cross-check; where it differed, see notes. Stable E, F, W rules only at first. B006, A001 and SIM222 were added to the app on 13 December 2026; the only real file inspected for them so far is real_geek_whatsapp_monitor.py (see its notes).",
   "cases": [
     {
       "file": "real_algo_euler_002.py",
@@ -189,6 +189,10 @@
       "labelled": true,
       "expected": [
         {
+          "rule": "A001",
+          "line": 35
+        },
+        {
           "rule": "E722",
           "line": 47
         },
@@ -199,7 +203,7 @@
       ],
       "flagged_functions": [],
       "syntax_error": false,
-      "notes": "Two bare except clauses. Lines 29 and 36 are long but consist of a single unbroken string, which E501 ignores."
+      "notes": "Two bare except clauses. Lines 29 and 36 are long but consist of a single unbroken string, which E501 ignores. A001 on line 35 was added on 13 December 2026: 'open = ...' gives a variable the name of the built-in open. It was missing from the first labels because they covered E, F and W only. Added after the app began reporting A001, and confirmed by reading the line."
     }
   ]
 }

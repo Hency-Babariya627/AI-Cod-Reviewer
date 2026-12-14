@@ -7,10 +7,16 @@ from pathlib import Path
 from models import Finding
 
 RUFF_TIMEOUT_SECONDS = 15
-SELECTED_RULES = "E,F,W"
+SELECTED_RULES = "E,F,W,B006,A001,SIM222"
 
 # Rule prefixes that usually mean a real bug (undefined names, syntax-level problems).
 _ERROR_PREFIXES = ("E9", "F63", "F7", "F82")
+
+# Specific rules added beyond E, F and W (beginner mistakes those groups miss).
+_WARNING_RULES = {"B006", "A001", "SIM222"}
+
+# Ruff's automatic fix for these would keep the bug, so do not promise it.
+_NO_AUTOFIX_NOTE = {"SIM222"}
 
 # rule code -> (what it means, how to fix it)
 _EXPLANATIONS = {
@@ -127,6 +133,18 @@ _EXPLANATIONS = {
         "A variable is read before it has a value. Inside a function, assigning to a name makes Python treat it as a new local variable, so a line like 'counter = counter + 1' stops with an UnboundLocalError.",
         "If you want to change a variable that is defined outside the function, write 'global counter' as the first line inside the function. A cleaner way is to pass the value in and return the new one, for example 'def add(counter):' followed by an indented 'return counter + 1'.",
     ),
+    "B006": (
+        "A default value like 'items=[]' is created once and shared by every call of the function, so changes made in one call show up in the next call.",
+        "Use None as the default and create the list inside the function. Example: 'def add(item, items=None):' then 'if items is None:' on the next line and 'items = []' indented below it.",
+    ),
+    "A001": (
+        "A variable has the same name as a built-in Python function, such as 'list', 'sum' or 'input'. In this file the name now means your variable, so the built-in can no longer be used under that name.",
+        "Rename the variable to something more specific. Example: 'list = [1, 2]' becomes 'numbers = [1, 2]'.",
+    ),
+    "SIM222": (
+        "A condition like 'x == \"1\" or \"2\"' is always true, because the text \"2\" on its own counts as true. Python does not compare x with \"2\".",
+        "Write the comparison for each value: 'x == \"1\" or x == \"2\"', or use 'x in (\"1\", \"2\")'.",
+    ),
 }
 
 _GENERIC = (
@@ -138,6 +156,8 @@ _GENERIC = (
 def _severity(code: str) -> str:
     if code.startswith(_ERROR_PREFIXES):
         return "error"
+    if code in _WARNING_RULES:
+        return "warning"
     if code.startswith("F"):
         return "warning"
     return "info"  # E and W rules that are not in the error list are style advice
@@ -198,7 +218,7 @@ def run_ruff(code: str) -> tuple[list[Finding], str | None]:
         code_id = item.get("code") or "RuffError"  # syntax errors have no rule code
         location = item.get("location") or {}
         explanation, suggestion = _EXPLANATIONS.get(code_id, _GENERIC)
-        if item.get("fix"):
+        if item.get("fix") and code_id not in _NO_AUTOFIX_NOTE:
             suggestion += " Ruff can fix this automatically."
         findings.append(
             Finding(

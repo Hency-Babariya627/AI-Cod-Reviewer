@@ -9,7 +9,7 @@ REPORTABLE_RULES = [
     "E713", "E714", "E721", "E722", "E731", "E741",
     "F401", "F541", "F632", "F811", "F821", "F841",
     "W191", "W291", "W292", "W293", "W605",
-    "F403", "F405", "F823",
+    "F403", "F405", "F823", "B006", "A001", "SIM222",
 ]
 
 
@@ -54,3 +54,24 @@ def test_f841_is_kept_when_there_is_no_f823():
     findings, error = run_ruff("def total():\n    result = 5 + 3\n    return 8\n")
     assert error is None
     assert [f for f in findings if f.rule == "F841"]
+    
+@pytest.mark.parametrize("rule, code", [
+    ("B006", "def add(item, items=[]):\n    items.append(item)\n    return items\n"),
+    ("A001", "list = [3, 1, 2]\nprint(list)\n"),
+    ("SIM222", 'choice = input()\nif choice == "1" or "2":\n    print("valid")\n'),
+])
+def test_added_rule_reaches_the_user(rule, code):
+    findings, error = run_ruff(code)
+    assert error is None
+    match = [f for f in findings if f.rule == rule]
+    assert match, f"Ruff did not report {rule}"
+    assert match[0].explanation == _EXPLANATIONS[rule][0]
+    assert match[0].severity == "warning"
+
+
+def test_always_true_condition_does_not_promise_an_automatic_fix():
+    findings, error = run_ruff('choice = input()\nif choice == "1" or "2":\n    print("valid")\n')
+    assert error is None
+    match = [f for f in findings if f.rule == "SIM222"]
+    assert match
+    assert "automatically" not in match[0].suggestion
