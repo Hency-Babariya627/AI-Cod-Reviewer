@@ -1,6 +1,6 @@
 # Design Decisions
 
-Last updated 30 November 2026 (Sprint 3).
+Last updated 17 December 2026 (Sprint 4).
 
 ## Architecture
 
@@ -46,6 +46,9 @@ Ruff + Radon + `ast` overview -> `ReviewResult` -> displayed by `app.py`.
 | Model gets only the rule, tool message, template text and one flagged line | Limits what is sent and limits what the model can invent. The prompt tells it to treat the line as data, not instructions. |
 | Any failure (server off, timeout, bad answer) falls back to the standard explanation | A broken model must never leave a finding without an explanation. |
 | Model layer uses `urllib` from the standard library, with a fake provider in tests | No new dependency, only http/https addresses allowed, and the 17 tests run without a network or a model. |
+| Ruff rules `E,F,W` plus B006, A001 and SIM222 only | An error analysis on 20 beginner programs showed three common mistakes that E, F and W miss: mutable default arguments, names that hide built-ins, and `x == "1" or "2"`. Only these three specific stable rules were added, each with a template, tests and labelled files. Preview rules (spacing) were left out because they can change between Ruff versions. |
+| F841 is hidden on a line where F823 is also reported | F841 repeated the same mistake and suggested deleting the line, which hides the real problem (a variable used before it is set). F841 on other lines is unchanged. |
+| The SIM222 suggestion does not promise an automatic fix | In the Ruff version checked, the automatic fix replaces the condition with `True`, which keeps the bug. |
 
 ## Measured finding: Ruff start-up time
 
@@ -71,16 +74,20 @@ line "not allowed" (E701). This is a small sample with an untuned prompt, so it 
 about this setup, not about models in general. Any change to the prompt or model needs a new
 blind rating before any claim.
 
+On beginner-style programs the app reports about half of what a reviewer would flag; see docs/ERROR_ANALYSIS.md
+
 ## Test status
 
-220 automated tests pass (syntax, Ruff, Radon, pipeline, findings, overview, explanation coverage, explanation alignment with the real findings, syntax-error explanations, and the model-wording module).
+235 automated tests pass (syntax, Ruff, Radon, pipeline, findings, overview, explanation coverage, explanation alignment with the real findings, syntax-error explanations, and the model-wording module).
 Browser behaviour was checked manually.
 
-The labelled evaluation (452 files, `python evaluate.py`) reported all 362 expected findings
-with no extra findings, matched all 18 expected complexity flags, detected all 28 syntax
-errors and gave no findings on 109 clean files. These scores show that the integration is
-correct; they do not show general accuracy, because the data is short and only
-covers rules Ruff supports. Explanation quality was rated for 10 rules by two raters;
-see `docs/explanation_ratings/`.
+The labelled evaluation (500 files in four sets, `python evaluate.py`) reported all 402 expected
+findings with no extra findings, matched all 18 expected complexity flags, detected all 28 syntax
+errors and gave no findings on 118 clean files. One A001 finding in the real files was added to the
+labels after that rule was added (see `eval_data/real/labels_real.json`). These scores show that the
+integration is correct; they do not show general accuracy, because the data is short, the labels come
+from how the files were built, and the three newest rules were chosen after seeing which mistakes were
+missed. Explanation quality was rated for 10 rules by two raters; see `docs/explanation_ratings/`.
+An error analysis on beginner-style programs is in `docs/ERROR_ANALYSIS.md`.
 
 The model-wording tests use a fake provider, so they never call a real model.
