@@ -20,6 +20,7 @@ SETS = {
     "own snippets": ROOT / "eval_data" / "cases" / "labels.json",
     "real files": ROOT / "eval_data" / "real" / "labels_real.json",
     "generated set": ROOT / "eval_data" / "generated" / "labels_generated.json",
+    "extra rules": ROOT / "eval_data" / "generated_extra" / "labels_generated_extra.json",
 }
 RESULTS_FILE = ROOT / "eval_data" / "results.json"
 
