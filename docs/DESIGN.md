@@ -74,8 +74,6 @@ line "not allowed" (E701). This is a small sample with an untuned prompt, so it 
 about this setup, not about models in general. Any change to the prompt or model needs a new
 blind rating before any claim.
 
-On beginner-style programs the app reports about half of what a reviewer would flag; see docs/ERROR_ANALYSIS.md
-
 ## Test status
 
 235 automated tests pass (syntax, Ruff, Radon, pipeline, findings, overview, explanation coverage, explanation alignment with the real findings, syntax-error explanations, and the model-wording module).
